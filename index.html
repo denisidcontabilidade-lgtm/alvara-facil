@@ -164,8 +164,15 @@ function viewCompanies(){
 }
 window.filterCompanies=()=>{
   const q=($("q")?.value||"").toLowerCase();
-  const list=companies.filter(c=>[c.name,c.trade,c.cnpj,c.phone,c.owner].join(" ").toLowerCase().includes(q));
-  $("companyList").innerHTML=list.length?`<table><tr><th>Empresa</th><th>CNPJ</th><th>UF</th><th>Licenças</th><th></th></tr>`+list.map(c=>`<tr><td><a onclick="openCompany('${c.id}')">${esc(c.name)}</a></td><td>${esc(c.cnpj)}</td><td>${esc(c.state)}</td><td>${licenses.filter(l=>l.company_id===c.id).length}</td><td style="white-space:nowrap"><button class="sec" onclick="editCompany('${c.id}')">Editar</button> <button class="danger" onclick="deleteCompany('${c.id}')">Excluir</button></td></tr>`).join("")+"</table>":"<p class='muted'>Nenhuma empresa encontrada.</p>";
+  const list=companies.filter(c=>[c.name,c.trade,c.cnpj,c.phone,c.owner,c.state].join(" ").toLowerCase().includes(q));
+  if(!list.length){$("companyList").innerHTML="<p class='muted'>Nenhuma empresa encontrada.</p>";return;}
+  const groups={};
+  list.forEach(c=>{const uf=(c.state||"").trim().toUpperCase()||"Sem UF";(groups[uf]=groups[uf]||[]).push(c);});
+  const ufs=Object.keys(groups).sort((a,b)=>a==="Sem UF"?1:b==="Sem UF"?-1:a.localeCompare(b));
+  $("companyList").innerHTML=ufs.map(uf=>{
+    const items=groups[uf].slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","pt-BR"));
+    return `<h3 style="margin:18px 0 6px">${esc(uf)} — ${items.length} empresa${items.length===1?"":"s"}</h3><table><tr><th>Empresa</th><th>CNPJ</th><th>UF</th><th>Licenças</th><th></th></tr>`+items.map(c=>`<tr><td><a onclick="openCompany('${c.id}')">${esc(c.name)}</a></td><td>${esc(c.cnpj)}</td><td>${esc(c.state)}</td><td>${licenses.filter(l=>l.company_id===c.id).length}</td><td style="white-space:nowrap"><button class="sec" onclick="editCompany('${c.id}')">Editar</button> <button class="danger" onclick="deleteCompany('${c.id}')">Excluir</button></td></tr>`).join("")+"</table>";
+  }).join("");
 };
 window.openCompany=id=>{
   const c=companies.find(x=>x.id===id); if(!c)return;
