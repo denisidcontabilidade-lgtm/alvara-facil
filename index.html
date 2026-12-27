@@ -144,13 +144,11 @@ function licenseTable(list,showCompany=true){
 function viewDashboard(){
   const expired=licenses.filter(isExpired).sort((a,b)=>a.expiry.localeCompare(b.expiry));
   const upcoming=licenses.filter(l=>l.expiry&&daysTo(l.expiry)>=0&&daysTo(l.expiry)<=90&&l.status!=="Dispensado").sort((a,b)=>a.expiry.localeCompare(b.expiry));
-  const counts=STATUSES.map(s=>[s,licenses.filter(l=>l.status===s).length]).filter(([,n])=>n>0);
+  const counts=["Pendente","Dispensado","Não informado","Baixada"].map(s=>[s,licenses.filter(l=>l.status===s).length]);
   $("view").innerHTML=`
    <div class="grid">
      <div class="stat"><b>${companies.length}</b><span>Empresas</span></div>
-     <div class="stat"><b>${licenses.length}</b><span>Licenças</span></div>
      <div class="stat bad"><b>${expired.length}</b><span>Vencidas</span></div>
-     <div class="stat warn"><b>${upcoming.length}</b><span>Vencem em até 90 dias</span></div>
      ${counts.map(([s,n])=>`<div class="stat"><b>${n}</b><span>${esc(s)}</span></div>`).join("")}
    </div>
    <div class="card"><h3>Licenças vencidas</h3>${licenseTable(expired)}</div>
