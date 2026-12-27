@@ -265,7 +265,9 @@ window.printReport=()=>{$("printArea").innerHTML=reportHTML();window.print()};
 (function(){
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){
-      navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('SW:',e);});
+      navigator.serviceWorker.register('sw.js').then(function(r){r.update();}).catch(function(e){console.warn('SW:',e);});
+      var refreshing=false;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){if(!refreshing){refreshing=true;location.reload();}});
     });
   }
   var bar=document.getElementById('installBar'),btn=document.getElementById('installBtn'),txt=document.getElementById('installText'),deferred=null;
