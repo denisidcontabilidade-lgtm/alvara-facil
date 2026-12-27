@@ -29,6 +29,43 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:9px;bord
 a{color:#0b7a4b;font-weight:700;cursor:pointer}.muted{color:#60776c}.hidden{display:none!important}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important;color:#000}#printArea table{font-size:12px}#printArea th{background:#ddd;color:#000}}
+
+/* Layout celular */
+html,body{overflow-x:hidden;max-width:100%}
+img,table{max-width:100%}
+.card{overflow-x:auto}
+@media(max-width:640px){
+ header{padding:12px 14px}
+ header h1{font-size:20px}
+ nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+ nav button{flex:0 0 auto;padding:8px 12px}
+ main{padding:12px}
+ .card{padding:14px;border-radius:12px}
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .stat{padding:12px}.stat b{font-size:24px}.stat span{font-size:14px}
+ table{font-size:14px}
+ th,td{padding:8px 6px;word-break:break-word}
+ td button{padding:7px 9px;font-size:13px;margin:2px 0}
+ .row>*{min-width:140px}
+}
+
+/* Visual profissional */
+body{background:linear-gradient(180deg,#e7f2ec 0,#f3f6f4 220px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(135deg,#084c30,#0b7a4b);box-shadow:0 4px 18px #0b5d3b33;border-bottom:3px solid #35b57a}
+header h1{letter-spacing:.2px}
+button{border-radius:10px;box-shadow:0 1px 3px #0002;transition:transform .08s}
+button:active{transform:scale(.97)}
+.card{border:1px solid #dcebe2;box-shadow:0 6px 20px #17352a14;border-radius:16px}
+.grid{margin-bottom:16px}
+.stat{background:#fff;border:1px solid #dcebe2;border-top:5px solid #0b7a4b;border-left:1px solid #dcebe2;border-radius:16px;box-shadow:0 6px 16px #17352a12;padding:16px}
+.stat b{font-size:32px;color:#0b3d28}
+.stat.bad{background:#fff5f4;border-top-color:#b3261e}.stat.bad b{color:#b3261e}
+.stat.warn{background:#fffaf0;border-top-color:#e08a00}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+tr:nth-child(even) td{background:#f7fbf8}
+input,select,textarea{border-radius:10px;background:#fbfdfc}
+input:focus,select:focus,textarea:focus{outline:2px solid #35b57a55;border-color:#0b7a4b}
+h2,h3{color:#0b3d28}
 </style>
 <meta name="theme-color" content="#0b5d3b">
 <meta name="mobile-web-app-capable" content="yes">
