@@ -6,95 +6,284 @@
 <title>Alvará Fácil | Gestão de Licenças</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6f4;color:#17352a}
-header{background:#0b5d3b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-header h1{font-size:22px;margin:0}header small{opacity:.85}
-nav{display:flex;gap:8px;flex-wrap:wrap}button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:#0b7a4b;color:#fff;font-weight:600}
-button:hover{background:#09663e}button.sec{background:#e4efe8;color:#0b5d3b}button.danger{background:#b3261e}button.navb{background:transparent;border:1px solid #ffffff66}
-button.navb.active{background:#fff;color:#0b5d3b}
-main{max-width:1200px;margin:0 auto;padding:20px}
-.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px #0001;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.stat{background:#e9f5ee;border-left:5px solid #0b7a4b;border-radius:10px;padding:14px}.stat b{font-size:28px;display:block}.stat span{color:#48665a}
-.stat.bad{background:#fdecea;border-color:#b3261e}.stat.warn{background:#fff4e0;border-color:#e08a00}
-input,select,textarea{width:100%;padding:10px;border:1px solid #b9ccc1;border-radius:8px;margin:4px 0 12px;font:inherit}
-label{font-weight:600;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:180px}.row button{flex:0 0 auto}
-table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:9px;border-bottom:1px solid #e0e8e2;text-align:left;vertical-align:top}th{background:#0b5d3b;color:#fff}
-.badge{display:inline-block;padding:2px 9px;border-radius:20px;background:#e4efe8;font-size:13px;font-weight:700}
-.badge.bad{background:#f8d7d5;color:#7a130e}.badge.warn{background:#ffe3ae;color:#6b4400}.badge.ok{background:#cdeeda;color:#075c35}
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:10}
-.modal.open{display:flex}.box{background:#fff;border-radius:14px;padding:22px;width:min(760px,100%)}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:640px){.formgrid{grid-template-columns:1fr}th:nth-child(4),td:nth-child(4){display:none}}
-#login{max-width:420px;margin:8vh auto}.msg{padding:10px;border-radius:8px;margin:10px 0;display:none}.msg.err{display:block;background:#fdecea;color:#7a130e}.msg.ok{display:block;background:#e2f4e8;color:#075c35}
-a{color:#0b7a4b;font-weight:700;cursor:pointer}.muted{color:#60776c}.hidden{display:none!important}
-#printArea{display:none}
-@media print{body>*{display:none!important}#printArea{display:block!important;color:#000}#printArea table{font-size:12px}#printArea th{background:#ddd;color:#000}}
-
-/* Layout celular */
+/* ============================================================
+   Alvará Fácil — visual institucional
+   Verde profundo + dourado, papel claro, serifada nos títulos
+   ============================================================ */
+:root{
+  --verde-950:#052e1b; --verde-900:#073d24; --verde-800:#0a4d2e; --verde-700:#0e6b40; --verde-600:#12855a;
+  --verde-100:#e3efe6; --verde-50:#f2f7f3;
+  --dourado:#c9a227; --dourado-claro:#e6c65c; --dourado-fundo:#faf3dd;
+  --papel:#f4f1e8; --superficie:#ffffff; --linha:#dde3da; --linha-forte:#c8d2c6;
+  --tinta:#1c2b24; --tinta-2:#4c5d53; --tinta-3:#75857b;
+  --vermelho:#a11f1a; --vermelho-fundo:#fdf0ef;
+  --ambar:#9a6200; --ambar-fundo:#fdf4e0;
+  --azul:#1d4e6b; --azul-fundo:#eaf2f7;
+  --cinza:#5b6660; --cinza-fundo:#eef0ec;
+  --sombra:0 1px 2px rgba(7,61,36,.06),0 8px 24px rgba(7,61,36,.08);
+  --sombra-alta:0 4px 10px rgba(7,61,36,.10),0 18px 44px rgba(7,61,36,.16);
+  --raio:14px;
+}
+*{box-sizing:border-box}
 html,body{overflow-x:hidden;max-width:100%}
-img,table{max-width:100%}
-.card{overflow-x:auto}
-@media(max-width:640px){
- header{padding:12px 14px}
- header h1{font-size:20px}
- nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
- nav button{flex:0 0 auto;padding:8px 12px}
- main{padding:12px}
- .card{padding:14px;border-radius:12px}
- .grid{grid-template-columns:1fr 1fr;gap:10px}
- .stat{padding:12px}.stat b{font-size:24px}.stat span{font-size:14px}
- table{font-size:14px}
- th,td{padding:8px 6px;word-break:break-word}
- td button{padding:7px 9px;font-size:13px;margin:2px 0}
- .row>*{min-width:140px}
+body{
+  margin:0;color:var(--tinta);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(1100px 420px at 85% -120px,rgba(201,162,39,.14),transparent 60%),
+    radial-gradient(900px 500px at -10% 0,rgba(14,107,64,.10),transparent 55%),
+    linear-gradient(180deg,#ece9dd 0,var(--papel) 240px,#f6f4ec 100%);
+  min-height:100vh;
 }
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--verde-900)}
+a{color:var(--verde-700);font-weight:700;cursor:pointer;text-decoration:none}
+a:hover{text-decoration:underline}
+.muted{color:var(--tinta-3)}
+.hidden{display:none!important}
+small{color:var(--tinta-3)}
 
-/* Visual profissional */
-body{background:linear-gradient(180deg,#e7f2ec 0,#f3f6f4 220px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-header{background:linear-gradient(135deg,#084c30,#0b7a4b);box-shadow:0 4px 18px #0b5d3b33;border-bottom:3px solid #35b57a}
-header h1{letter-spacing:.2px}
-button{border-radius:10px;box-shadow:0 1px 3px #0002;transition:transform .08s}
+/* ---------- Barra de instalação ---------- */
+#installBar{display:none;background:linear-gradient(90deg,var(--verde-950),var(--verde-800));color:#fff;
+  padding:12px 18px;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--dourado)}
+#installBar.show{display:flex}
+#installBar p{margin:0;flex:1;min-width:200px;font-size:14px}
+#installBar button{background:var(--dourado);color:var(--verde-950)}
+#installBar .close{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none}
+
+/* ---------- Cabeçalho / marca ---------- */
+header{
+  position:relative;color:#fff;
+  background:
+    linear-gradient(90deg,rgba(201,162,39,.20),transparent 34%),
+    linear-gradient(120deg,var(--verde-950) 0,var(--verde-900) 48%,var(--verde-700) 130%);
+  box-shadow:0 10px 30px rgba(5,46,27,.28);
+}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(90deg,var(--dourado) 0,var(--dourado-claro) 38%,var(--dourado) 72%,#8f7214 100%)}
+.header-in{max-width:1160px;margin:0 auto;padding:18px 20px 0}
+.brand-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+.crest{flex:0 0 auto;width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#176b45,var(--verde-900) 72%);
+  border:2px solid var(--dourado);outline:1px solid rgba(230,198,92,.45);outline-offset:3px;
+  display:flex;align-items:center;justify-content:center;color:var(--dourado-claro);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.28)}
+.crest svg{width:30px;height:30px}
+.brand-text{min-width:0}
+.brand-text h1{margin:0;color:#fff;font-size:29px;line-height:1.05;letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+.brand-text h1 .gold{color:var(--dourado-claro)}
+.brand-sub{margin-top:4px;font-size:11.5px;letter-spacing:2.6px;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.user-chip{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 14px 7px 9px;max-width:100%}
+.user-chip .dot{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--dourado);
+  color:var(--verde-950);display:flex;align-items:center;justify-content:center}
+.user-chip .dot svg{width:15px;height:15px}
+#userEmail{font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 16px;background:var(--verde-700);color:#fff;
+  font:inherit;font-weight:650;font-size:14.5px;box-shadow:0 2px 6px rgba(7,61,36,.22);
+  transition:background .15s,transform .08s,box-shadow .15s}
+button:hover{background:var(--verde-600)}
 button:active{transform:scale(.97)}
-.card{border:1px solid #dcebe2;box-shadow:0 6px 20px #17352a14;border-radius:16px}
-.grid{margin-bottom:16px}
-.stat{background:#fff;border:1px solid #dcebe2;border-top:5px solid #0b7a4b;border-left:1px solid #dcebe2;border-radius:16px;box-shadow:0 6px 16px #17352a12;padding:16px}
-.stat b{font-size:32px;color:#0b3d28}
-.stat.bad{background:#fff5f4;border-top-color:#b3261e}.stat.bad b{color:#b3261e}
-.stat.warn{background:#fffaf0;border-top-color:#e08a00}
-th{font-size:13px;text-transform:uppercase;letter-spacing:.4px}
-tr:nth-child(even) td{background:#f7fbf8}
-input,select,textarea{border-radius:10px;background:#fbfdfc}
-input:focus,select:focus,textarea:focus{outline:2px solid #35b57a55;border-color:#0b7a4b}
-h2,h3{color:#0b3d28}
+button:disabled{opacity:.6;cursor:wait}
+button.sec{background:var(--verde-50);color:var(--verde-800);border:1px solid var(--linha-forte);box-shadow:none}
+button.sec:hover{background:var(--verde-100)}
+button.danger{background:#fff;color:var(--vermelho);border:1px solid #e3b6b3;box-shadow:none}
+button.danger:hover{background:var(--vermelho-fundo)}
+button.navb{flex:0 0 auto;background:transparent;color:rgba(255,255,255,.86);box-shadow:none;border-radius:10px 10px 0 0;
+  padding:11px 18px;font-size:13px;letter-spacing:1.4px;text-transform:uppercase;border-bottom:3px solid transparent}
+button.navb:hover{background:rgba(255,255,255,.10);color:#fff}
+button.navb.active{background:var(--papel);color:var(--verde-900);border-bottom:3px solid var(--dourado)}
+button#logoutBtn{margin-left:auto;color:rgba(255,255,255,.75)}
+button#logoutBtn:hover{color:#fff;background:rgba(161,31,26,.35)}
 
-@media(max-width:640px){
- table{table-layout:fixed;width:100%}
- th:nth-child(1),td:nth-child(1){width:38%}
- th:nth-child(2),td:nth-child(2){width:27%}
- th:nth-child(3),td:nth-child(3){width:20%}
- th:nth-child(5),td:nth-child(5){width:15%}
- td button{display:block;width:100%;margin:3px 0;padding:7px 4px}
- .badge{font-size:12px;padding:2px 6px;white-space:normal;text-align:center}
+/* ---------- Estrutura ---------- */
+main{max-width:1160px;margin:0 auto;padding:26px 20px 8px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:2px 0 18px}
+.page-head .kicker{font-size:11px;letter-spacing:2.6px;text-transform:uppercase;color:var(--ambar);font-weight:750;margin-bottom:5px}
+.page-head h2{margin:0;font-size:27px;line-height:1.12}
+.page-head p{margin:6px 0 0;color:var(--tinta-2);font-size:14.5px;max-width:640px}
+.page-head .rule{flex:1 1 120px;height:1px;background:linear-gradient(90deg,var(--dourado),transparent);margin-bottom:8px;min-width:80px}
+.card{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);
+  box-shadow:var(--sombra);padding:20px;margin-bottom:18px}
+.card>h3,.section-title{margin:0 0 14px;font-size:17px;letter-spacing:.4px;
+  display:flex;align-items:center;gap:10px}
+.card>h3::after,.section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--dourado-claro),transparent)}
+footer{max-width:1160px;margin:0 auto;padding:14px 20px 30px;text-align:center;color:var(--tinta-3);font-size:12.5px}
+footer .foot-rule{width:64px;height:3px;border-radius:2px;background:var(--dourado);margin:0 auto 12px}
+footer b{color:var(--verde-800);letter-spacing:1.6px;text-transform:uppercase;font-size:11.5px}
+
+/* ---------- Painel: 6 cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.stat{position:relative;overflow:hidden;background:var(--superficie);border:1px solid var(--linha);
+  border-radius:var(--raio);box-shadow:var(--sombra);padding:18px 18px 16px}
+.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--verde-700)}
+.stat::after{content:"";position:absolute;right:-34px;top:-34px;width:104px;height:104px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,162,39,.16),transparent 68%)}
+.stat .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:var(--verde-50);color:var(--verde-800);border:1px solid var(--verde-100);margin-bottom:12px}
+.stat .ic svg{width:24px;height:24px}
+.stat b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:40px;line-height:1;color:var(--verde-900)}
+.stat span{display:block;margin-top:7px;font-size:11.5px;font-weight:750;letter-spacing:1.8px;
+  text-transform:uppercase;color:var(--tinta-2)}
+.stat.bad::before{background:var(--vermelho)} .stat.bad .ic{background:var(--vermelho-fundo);color:var(--vermelho);border-color:#f0d2d0}
+.stat.bad b{color:var(--vermelho)}
+.stat.warn::before{background:#d99a16} .stat.warn .ic{background:var(--ambar-fundo);color:var(--ambar);border-color:#f0dfba}
+.stat.ok::before{background:var(--verde-600)}
+.stat.disp::before{background:var(--azul)} .stat.disp .ic{background:var(--azul-fundo);color:var(--azul);border-color:#d3e2ec}
+.stat.ni::before{background:#9aa79e} .stat.ni .ic{background:var(--cinza-fundo);color:var(--cinza);border-color:#dde1da}
+
+/* ---------- Ferramentas / busca ---------- */
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.toolbar .grow{flex:1 1 240px}
+.toolbar .side{flex:0 1 230px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:180px}.row button{flex:0 0 auto}
+label{display:block;font-weight:700;font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--tinta-2);margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--linha-forte);border-radius:9px;
+  margin:0 0 14px;font:inherit;font-size:15px;background:#fdfdfa;color:var(--tinta)}
+.toolbar input,.toolbar select,.row input,.row select{margin-bottom:0}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,162,39,.30);border-color:var(--verde-700);background:#fff}
+.count-line{color:var(--tinta-3);font-size:13.5px;margin:0 0 10px}
+.empty{border:1px dashed var(--linha-forte);border-radius:var(--raio);padding:26px 18px;text-align:center;color:var(--tinta-3);background:var(--verde-50)}
+
+/* ---------- Tabelas ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--linha);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:linear-gradient(180deg,var(--verde-800),var(--verde-900));color:#fff;text-align:left;
+  font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;padding:12px 14px;white-space:nowrap}
+th:first-child{border-top-left-radius:11px}th:last-child{border-top-right-radius:11px}
+td{padding:12px 14px;border-bottom:1px solid #e7ece4;vertical-align:middle;font-size:14.5px}
+tbody tr:last-child td,tr:last-child td{border-bottom:0}
+tr:nth-child(even) td{background:#f8faf6}
+.tbl td:first-child a{color:var(--verde-900)}
+td .sub{display:block;color:var(--tinta-3);font-size:12.5px;margin-top:2px}
+td.actions{white-space:nowrap;text-align:right}
+td.actions button{padding:7px 12px;font-size:13px}
+.uf-head{display:flex;align-items:center;gap:11px;margin:24px 0 10px}
+.uf-head:first-child{margin-top:4px}
+.uf-badge{background:var(--verde-900);color:var(--dourado-claro);font-weight:800;letter-spacing:1.4px;
+  font-size:12.5px;padding:5px 11px;border-radius:7px;border:1px solid var(--dourado)}
+.uf-head .uf-count{color:var(--tinta-2);font-size:13.5px}
+.uf-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--linha-forte),transparent)}
+
+/* ---------- Situações ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  background:var(--cinza-fundo);color:var(--cinza);font-size:12px;font-weight:750;letter-spacing:.3px;white-space:nowrap;
+  border:1px solid #dde1da}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.badge.ok{background:var(--verde-100);color:var(--verde-800);border-color:#cfe2d4}
+.badge.disp{background:var(--azul-fundo);color:var(--azul);border-color:#d3e2ec}
+.badge.warn{background:var(--ambar-fundo);color:var(--ambar);border-color:#f0dfba}
+.badge.bad{background:var(--vermelho-fundo);color:var(--vermelho);border-color:#f0d2d0}
+.badge.baix{background:#eceae6;color:#6b6257;border-color:#ddd6ca}
+.badge.ni{background:var(--cinza-fundo);color:var(--cinza)}
+
+/* ---------- Ficha da empresa ---------- */
+.ficha-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:16px;border-bottom:1px solid var(--linha);margin-bottom:16px}
+.ficha-head h2{margin:4px 0 0;font-size:25px;line-height:1.18}
+.ficha-head .kicker{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--ambar);font-weight:750}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.info-item{background:var(--verde-50);border:1px solid var(--verde-100);border-left:3px solid var(--dourado);
+  border-radius:10px;padding:11px 14px;min-width:0}
+.info-item .k{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tinta-3);font-weight:750}
+.info-item .v{margin-top:3px;font-size:14.5px;font-weight:600;color:var(--tinta);overflow-wrap:anywhere}
+.notes-box{background:var(--dourado-fundo);border:1px solid #ecdcab;border-radius:10px;padding:13px 16px;color:#5c4a10;font-size:14px;margin-bottom:18px}
+.actions-row{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:20px}
+.back-btn{margin-bottom:14px}
+
+/* ---------- Login ---------- */
+#login{max-width:440px;margin:6vh auto 4vh;padding:0;overflow:hidden;border-radius:18px;box-shadow:var(--sombra-alta)}
+.login-top{background:linear-gradient(135deg,var(--verde-950),var(--verde-800) 70%,var(--verde-700));
+  color:#fff;text-align:center;padding:30px 26px 24px;position:relative}
+.login-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(90deg,var(--dourado),var(--dourado-claro),var(--dourado))}
+.login-top .crest{margin:0 auto 14px;width:66px;height:66px}
+.login-top .crest svg{width:36px;height:36px}
+.login-top h2{margin:0;color:#fff;font-size:26px;letter-spacing:.5px;text-transform:uppercase}
+.login-top h2 .gold{color:var(--dourado-claro)}
+.login-top p{margin:7px 0 0;font-size:11px;letter-spacing:2.6px;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.login-body{padding:24px 26px 26px}
+.login-body h3{margin:0 0 18px;font-size:18px;text-align:center}
+.login-body button[type="button"],.login-body #authBtn{width:100%;padding:13px;font-size:15.5px}
+.login-switch{text-align:center;margin:16px 0 0;font-size:14px;color:var(--tinta-2)}
+
+/* ---------- Avisos / modal / formulários ---------- */
+.msg{padding:12px 15px;border-radius:10px;margin:0 0 16px;display:none;font-size:14.5px;border:1px solid transparent}
+.msg.err{display:block;background:var(--vermelho-fundo);color:var(--vermelho);border-color:#f0d2d0}
+.msg.ok{display:block;background:var(--verde-100);color:var(--verde-800);border-color:#cfe2d4}
+.modal{position:fixed;inset:0;background:rgba(5,46,27,.55);backdrop-filter:blur(3px);display:none;
+  align-items:flex-start;justify-content:center;overflow:auto;padding:22px 14px;z-index:20}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:18px;width:min(780px,100%);box-shadow:var(--sombra-alta);overflow:hidden;
+  border-top:5px solid var(--dourado)}
+.modal-head{background:linear-gradient(120deg,var(--verde-950),var(--verde-800));color:#fff;padding:18px 24px}
+.modal-head .kicker{font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:var(--dourado-claro);font-weight:750}
+.modal-head h3{margin:4px 0 0;color:#fff;font-size:21px}
+.modal-body{padding:22px 24px 24px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.form-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:6px}
+.form-actions button{flex:1;min-width:150px;padding:12px}
+
+/* ---------- Relatório / impressão ---------- */
+.report-meta{color:var(--tinta-2);font-size:14px;margin:-4px 0 16px}
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  body>*{display:none!important}
+  #printArea{display:block!important;color:#000;padding:10px}
+  #printArea h2{font-size:20px}#printArea h3{font-size:15px;margin:18px 0 8px}
+  #printArea table{font-size:12px;border:1px solid #bbb}
+  #printArea th{background:#e8e8e8!important;color:#000;border:1px solid #bbb}
+  #printArea td{border:1px solid #ccc;padding:6px 8px}
+  #installBar{display:none!important}
 }
 
-/* Institucional */
-:root{--verde:#0a4d2e;--verde2:#0e6b40;--dourado:#c9a227;--tinta:#1c2b24}
-body{background:#eef1ee;color:var(--tinta)}
-header{background:linear-gradient(90deg,#073d24,#0a4d2e 55%,#0e6b40);border-bottom:4px solid var(--dourado);padding:18px 20px}
-header h1{font-size:24px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
-header small{display:block;margin-top:3px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;opacity:.9}
-nav button{border-radius:6px;text-transform:uppercase;font-size:13px;letter-spacing:.5px}
-main{max-width:1100px}
-.card{border-radius:10px;border:1px solid #d8ded8;box-shadow:0 2px 10px #1c2b2412}
-.stat{border-radius:10px;border-top:4px solid var(--verde);background:#fff}
-.stat b{color:var(--verde);font-weight:800}
-.stat span{text-transform:uppercase;font-size:12px;letter-spacing:.8px;font-weight:700;color:#5a6b61}
-.stat.bad{border-top-color:#a11f1a;background:#fdf3f2}.stat.bad b{color:#a11f1a}
-h2,h3{color:var(--verde);text-transform:uppercase;letter-spacing:.6px;font-size:16px;border-bottom:2px solid var(--dourado);padding-bottom:8px}
-th{background:var(--verde);font-size:12px}
-button{background:var(--verde2);border-radius:6px}
-button.danger{background:#a11f1a}
-.badge{border-radius:4px;text-transform:uppercase;font-size:11px;letter-spacing:.4px}
+/* ---------- Celular ---------- */
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+  .header-in{padding:14px 14px 0}
+  .crest{width:46px;height:46px}.crest svg{width:25px;height:25px}
+  .brand-text h1{font-size:21px}
+  .brand-sub{font-size:9.5px;letter-spacing:1.8px}
+  .user-chip{order:3;width:100%}
+  nav{margin-top:12px}
+  button.navb{padding:10px 13px;font-size:11.5px}
+  main{padding:18px 12px 4px}
+  .card{padding:16px 14px;border-radius:12px}
+  .page-head h2{font-size:22px}
+  .grid{gap:11px}
+  .stat{padding:14px 14px 12px}
+  .stat .ic{width:38px;height:38px;margin-bottom:9px}
+  .stat b{font-size:31px}
+  .stat span{font-size:10px;letter-spacing:1.3px}
+  .toolbar .side{flex:1 1 100%}
+  .toolbar>button{flex:1}
+  .formgrid{grid-template-columns:1fr}
+  .modal{padding:12px 8px}
+  .modal-body{padding:18px 16px 20px}
+  #login{margin:3vh auto}
+  /* Tabelas viram fichas: nada corta na lateral */
+  .table-wrap{overflow:visible;border:0;background:transparent}
+  .tbl{display:block}
+  .tbl tr:first-child{display:none}
+  .tbl tr{display:block;background:#fff;border:1px solid var(--linha);border-left:4px solid var(--verde-700);
+    border-radius:12px;box-shadow:var(--sombra);padding:8px 14px;margin-bottom:11px}
+  .tbl tr:nth-child(even) td{background:transparent}
+  .tbl td{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:8px 0;border-bottom:1px dashed #e7ece4;text-align:right;overflow-wrap:anywhere}
+  .tbl td:last-child{border-bottom:0}
+  .tbl td::before{content:attr(data-label);flex:0 0 auto;text-align:left;
+    font-size:10.5px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase;color:var(--tinta-3)}
+  .tbl td.actions{justify-content:flex-end;gap:9px;padding-top:11px}
+  .tbl td.actions::before{content:""}
+  .tbl td.actions button{flex:1;padding:10px}
+  .tbl td .sub{display:inline;margin:0 0 0 6px}
+  .report-table{font-size:13px}
+  .report-table th,.report-table td{padding:9px 10px}
+}
 </style>
 <meta name="theme-color" content="#0b5d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -105,30 +294,48 @@ button.danger{background:#a11f1a}
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>#installBar{display:none;background:#0b5d3b;color:#fff;padding:12px 16px;align-items:center;gap:12px;flex-wrap:wrap}#installBar.show{display:flex}#installBar p{margin:0;flex:1;min-width:200px}#installBar button{background:#fff;color:#0b5d3b}#installBar .close{background:transparent;color:#fff;border:1px solid #ffffff88}@media print{#installBar{display:none!important}}</style>
+
 </head>
 <body>
 <div id="installBar"><p id="installText">Instale o Alvará Fácil no seu aparelho para acessar como aplicativo.</p><button id="installBtn" type="button">Instalar app</button><button class="close" id="installClose" type="button">Agora não</button></div>
 
 <header id="topbar" class="hidden">
-  <div><h1>Alvará Fácil</h1><small id="userEmail"></small></div>
-  <nav>
-    <button class="navb" data-view="dashboard">Painel</button>
-    <button class="navb" data-view="companies">Empresas</button>
-    <button class="navb" data-view="licenses">Licenças</button>
-    <button class="navb" data-view="report">Relatório</button>
-    <button class="navb" id="logoutBtn">Sair</button>
-  </nav>
+  <div class="header-in">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="crest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 7.9-7 9.7-4-1.8-7-5.1-7-9.7V5.6L12 3z"/><path d="M9 11.6l2.1 2.1L15.4 9.4"/></svg></div>
+        <div class="brand-text">
+          <h1>Alvará <span class="gold">Fácil</span></h1>
+          <div class="brand-sub">Gestão de licenças e alvarás</div>
+        </div>
+      </div>
+      <div class="user-chip"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span><small id="userEmail"></small></div>
+    </div>
+    <nav>
+      <button class="navb" data-view="dashboard">Painel</button>
+      <button class="navb" data-view="companies">Empresas</button>
+      <button class="navb" data-view="licenses">Licenças</button>
+      <button class="navb" data-view="report">Relatório</button>
+      <button class="navb" id="logoutBtn">Sair</button>
+    </nav>
+  </div>
 </header>
 
 <main>
   <section id="login" class="card">
-    <h2 id="loginTitle">Entrar no Alvará Fácil</h2>
-    <div id="loginMsg" class="msg"></div>
-    <label>E-mail</label><input id="authEmail" type="email" autocomplete="email">
-    <label>Senha</label><input id="authPassword" type="password" autocomplete="current-password">
-    <button id="authBtn" style="width:100%">Entrar</button>
-    <p class="muted" style="text-align:center"><a id="toggleAuth">Criar conta</a></p>
+    <div class="login-top">
+      <div class="crest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 7.9-7 9.7-4-1.8-7-5.1-7-9.7V5.6L12 3z"/><path d="M9 11.6l2.1 2.1L15.4 9.4"/></svg></div>
+      <h2>Alvará <span class="gold">Fácil</span></h2>
+      <p>Gestão de licenças e alvarás</p>
+    </div>
+    <div class="login-body">
+      <h3 id="loginTitle">Entrar no Alvará Fácil</h3>
+      <div id="loginMsg" class="msg"></div>
+      <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com">
+      <label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+      <button id="authBtn">Entrar</button>
+      <p class="login-switch"><a id="toggleAuth">Criar conta</a></p>
+    </div>
   </section>
 
   <section id="app" class="hidden">
@@ -141,6 +348,8 @@ button.danger{background:#a11f1a}
     <div id="view"></div>
   </section>
 </main>
+
+<footer><div class="foot-rule"></div><b>Alvará Fácil</b><br>Gestão de licenças e alvarás · uso interno da equipe</footer>
 
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <div id="printArea"></div>
@@ -160,7 +369,16 @@ const companyName = id => (companies.find(c=>c.id===id)||{}).name || "—";
 const isExpired = l => l.expiry && l.expiry < today() && l.status !== "Dispensado";
 const daysTo = d => Math.ceil((new Date(d+"T12:00:00") - new Date(today()+"T12:00:00"))/86400000);
 function msg(el,text,ok){const m=$(el);m.textContent=text;m.className="msg "+(ok?"ok":"err");if(ok)setTimeout(()=>m.className="msg",4000)}
-function badge(l){let cls=l.status==="Dispensado"||l.status==="Regular"?"ok":(l.status==="Pendente"||l.status==="Em renovação"?"warn":"");let label=l.status;if(isExpired(l)){cls="bad";label="Vencido"}return `<span class="badge ${cls}">${esc(label)}</span>`}
+function badge(l){const map={"Regular":"ok","Dispensado":"disp","Pendente":"warn","Em renovação":"warn","Baixada":"baix","Não informado":"ni","Vencido":"bad"};let cls=map[l.status]||"";let label=l.status;if(isExpired(l)){cls="bad";label="Vencido"}return `<span class="badge ${cls}">${esc(label)}</span>`}
+const ICONS={
+ empresas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2.5 21h19"/><path d="M8 7h2M8 11h2M8 15h2M12.5 7h.01M12.5 11h.01M12.5 15h.01"/></svg>',
+ vencidas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.8 20h18.4L12 4z"/><path d="M12 10v4.4M12 17.4h.01"/></svg>',
+ regular:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/></svg>',
+ pendente:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/></svg>',
+ dispensado:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6v5.2c0 4.6-3 7.9-7 9.7-4-1.8-7-5.1-7-9.7V5.6L12 3z"/><path d="M9 11.6l2.1 2.1 4.3-4.3"/></svg>',
+ naoInformado:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.5 2.5 0 1 1 12 12.4V14"/><path d="M12 17.2h.01"/></svg>'
+};
+const pageHead=(kicker,title,sub)=>`<div class="page-head"><div><div class="kicker">${kicker}</div><h2>${title}</h2>${sub?`<p>${sub}</p>`:""}</div><div class="rule"></div></div>`;
 
 // ---------- Autenticação ----------
 $("toggleAuth").onclick = () => { signupMode=!signupMode; $("loginTitle").textContent=signupMode?"Criar conta":"Entrar no Alvará Fácil"; $("authBtn").textContent=signupMode?"Criar conta":"Entrar"; $("toggleAuth").textContent=signupMode?"Já tenho conta":"Criar conta"; };
@@ -201,9 +419,9 @@ function render(){
   ({dashboard:viewDashboard,companies:viewCompanies,licenses:viewLicenses,report:viewReport}[currentView])();
 }
 function licenseTable(list,showCompany=true){
-  if(!list.length) return "<p class='muted'>Nenhuma licença encontrada.</p>";
-  return `<table><tr>${showCompany?"<th>Empresa</th>":""}<th>Licença</th><th>Situação</th><th>Vencimento</th><th></th></tr>`+
-   list.map(l=>`<tr>${showCompany?`<td><a onclick="openCompany('${l.company_id}')">${esc(companyName(l.company_id))}</a></td>`:""}<td>${esc(l.type)}${l.number?`<br><small>${esc(l.number)}</small>`:""}</td><td>${badge(l)}</td><td>${fmtDate(l.expiry)}</td><td style="white-space:nowrap"><button class="sec" onclick="editLicense('${l.id}')">Editar</button> <button class="danger" onclick="deleteLicense('${l.id}')">Excluir</button></td></tr>`).join("")+"</table>";
+  if(!list.length) return "<div class='empty'>Nenhuma licença encontrada.</div>";
+  return `<div class="table-wrap"><table class="tbl"><tr>${showCompany?"<th>Empresa</th>":""}<th>Licença</th><th>Situação</th><th>Vencimento</th><th></th></tr>`+
+   list.map(l=>`<tr>${showCompany?`<td data-label="Empresa"><a onclick="openCompany('${l.company_id}')">${esc(companyName(l.company_id))}</a></td>`:""}<td data-label="Licença"><span>${esc(l.type)}${l.number?`<span class="sub">${esc(l.number)}</span>`:""}</span></td><td data-label="Situação">${badge(l)}</td><td data-label="Vencimento">${fmtDate(l.expiry)}</td><td class="actions"><button class="sec" onclick="editLicense('${l.id}')">Editar</button> <button class="danger" onclick="deleteLicense('${l.id}')">Excluir</button></td></tr>`).join("")+"</table></div>";
 }
 
 // ---------- Painel ----------
@@ -211,11 +429,17 @@ function viewDashboard(){
   const expired=licenses.filter(isExpired).sort((a,b)=>a.expiry.localeCompare(b.expiry));
   const upcoming=licenses.filter(l=>l.expiry&&daysTo(l.expiry)>=0&&daysTo(l.expiry)<=90&&l.status!=="Dispensado").sort((a,b)=>a.expiry.localeCompare(b.expiry));
   const counts=["Regular","Pendente","Dispensado","Não informado"].map(s=>[s,licenses.filter(l=>l.status===s).length]);
-  $("view").innerHTML=`
+  const cards=[
+    ["",ICONS.empresas,companies.length,"Empresas"],
+    ["bad",ICONS.vencidas,expired.length,"Vencidas"],
+    ["ok",ICONS.regular,counts[0][1],"Regular"],
+    ["warn",ICONS.pendente,counts[1][1],"Pendente"],
+    ["disp",ICONS.dispensado,counts[2][1],"Dispensado"],
+    ["ni",ICONS.naoInformado,counts[3][1],"Não informado"]
+  ];
+  $("view").innerHTML=pageHead("Painel de controle","Visão geral das licenças","Acompanhe a situação dos alvarás e licenças de todas as empresas.")+`
    <div class="grid">
-     <div class="stat"><b>${companies.length}</b><span>Empresas</span></div>
-     <div class="stat bad"><b>${expired.length}</b><span>Vencidas</span></div>
-     ${counts.map(([s,n])=>`<div class="stat"><b>${n}</b><span>${esc(s)}</span></div>`).join("")}
+     ${cards.map(([cls,ic,n,label])=>`<div class="stat ${cls}"><div class="ic">${ic}</div><b>${n}</b><span>${label}</span></div>`).join("")}
    </div>
    <div class="card"><h3>Licenças vencidas</h3>${licenseTable(expired)}</div>
    <div class="card"><h3>Próximos vencimentos (90 dias)</h3>${licenseTable(upcoming)}</div>`;
@@ -223,44 +447,45 @@ function viewDashboard(){
 
 // ---------- Empresas ----------
 function viewCompanies(){
-  $("view").innerHTML=`<div class="card"><div class="row"><div><label>Buscar empresa</label><input id="q" placeholder="Nome, CNPJ, telefone…" oninput="filterCompanies()"></div><button onclick="editCompany()">+ Nova empresa</button></div><div id="companyList"></div></div>`;
+  $("view").innerHTML=pageHead("Cadastro","Empresas","Empresas agrupadas por UF. Toque no nome para abrir a ficha e as licenças.")+`<div class="card"><div class="toolbar"><div class="grow"><label for="q">Buscar empresa</label><input id="q" placeholder="Nome, CNPJ, telefone…" oninput="filterCompanies()"></div><button onclick="editCompany()">+ Nova empresa</button></div><div id="companyList"></div></div>`;
   filterCompanies();
 }
 window.filterCompanies=()=>{
   const q=($("q")?.value||"").toLowerCase();
   const list=companies.filter(c=>[c.name,c.trade,c.cnpj,c.phone,c.owner,c.state].join(" ").toLowerCase().includes(q));
-  if(!list.length){$("companyList").innerHTML="<p class='muted'>Nenhuma empresa encontrada.</p>";return;}
+  if(!list.length){$("companyList").innerHTML="<div class='empty'>Nenhuma empresa encontrada.</div>";return;}
   const groups={};
   list.forEach(c=>{const uf=(c.state||"").trim().toUpperCase()||"Sem UF";(groups[uf]=groups[uf]||[]).push(c);});
   const ufs=Object.keys(groups).sort((a,b)=>a==="Sem UF"?1:b==="Sem UF"?-1:a.localeCompare(b));
   $("companyList").innerHTML=ufs.map(uf=>{
     const items=groups[uf].slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"","pt-BR"));
-    return `<h3 style="margin:18px 0 6px">${esc(uf)} — ${items.length} empresa${items.length===1?"":"s"}</h3><table><tr><th>Empresa</th><th>CNPJ</th><th>UF</th><th>Licenças</th><th></th></tr>`+items.map(c=>`<tr><td><a onclick="openCompany('${c.id}')">${esc(c.name)}</a></td><td>${esc(c.cnpj)}</td><td>${esc(c.state)}</td><td>${licenses.filter(l=>l.company_id===c.id).length}</td><td style="white-space:nowrap"><button class="sec" onclick="editCompany('${c.id}')">Editar</button> <button class="danger" onclick="deleteCompany('${c.id}')">Excluir</button></td></tr>`).join("")+"</table>";
+    return `<div class="uf-head"><span class="uf-badge">${esc(uf)}</span><span class="uf-count">${items.length} empresa${items.length===1?"":"s"}</span></div><div class="table-wrap"><table class="tbl"><tr><th>Empresa</th><th>CNPJ</th><th>UF</th><th>Licenças</th><th></th></tr>`+items.map(c=>`<tr><td data-label="Empresa"><a onclick="openCompany('${c.id}')">${esc(c.name)}</a></td><td data-label="CNPJ">${esc(c.cnpj)||"—"}</td><td data-label="UF">${esc(c.state)||"—"}</td><td data-label="Licenças">${licenses.filter(l=>l.company_id===c.id).length}</td><td class="actions"><button class="sec" onclick="editCompany('${c.id}')">Editar</button> <button class="danger" onclick="deleteCompany('${c.id}')">Excluir</button></td></tr>`).join("")+"</table></div>";
   }).join("");
 };
 window.openCompany=id=>{
   const c=companies.find(x=>x.id===id); if(!c)return;
   const ls=licenses.filter(l=>l.company_id===id);
-  $("view").innerHTML=`<div class="card"><button class="sec" onclick="currentView='companies';render()">← Empresas</button>
-   <h2>${esc(c.name)}</h2>
-   <p>${[c.trade&&"Fantasia: "+c.trade,c.cnpj&&"CNPJ: "+c.cnpj,c.state&&"UF: "+c.state,c.phone&&"Telefone: "+c.phone,c.owner&&"Responsável: "+c.owner,c.address,c.nire&&"NIRE: "+c.nire,c.ie&&"IE: "+c.ie,c.im&&"IM: "+c.im,c.establishment&&"Estabelecimento: "+c.establishment].filter(Boolean).map(esc).join("<br>")}</p>
-   ${c.notes?`<p class="muted">${esc(c.notes)}</p>`:""}
-   <div class="row"><button onclick="editCompany('${c.id}')">Editar empresa</button><button onclick="editLicense(null,'${c.id}')">+ Nova licença</button></div>
-   <h3>Licenças</h3>${licenseTable(ls,false)}</div>`;
+  const info=[["Nome fantasia",c.trade],["CNPJ",c.cnpj],["UF",c.state],["Telefone",c.phone],["Responsável",c.owner],["Endereço",c.address],["NIRE",c.nire],["Inscrição estadual",c.ie],["Inscrição municipal",c.im],["Estabelecimento",c.establishment]].filter(([,v])=>v);
+  $("view").innerHTML=`<button class="sec back-btn" onclick="currentView='companies';render()">← Voltar para empresas</button><div class="card">
+   <div class="ficha-head"><div><div class="kicker">Ficha da empresa</div><h2>${esc(c.name)}</h2></div><span class="badge ok">${ls.length} licença${ls.length===1?"":"s"}</span></div>
+   ${info.length?`<div class="info-grid">${info.map(([k,v])=>`<div class="info-item"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>`:""}
+   ${c.notes?`<div class="notes-box">${esc(c.notes)}</div>`:""}
+   <div class="actions-row"><button onclick="editCompany('${c.id}')">Editar empresa</button><button class="sec" onclick="editLicense(null,'${c.id}')">+ Nova licença</button></div>
+   <h3>Licenças da empresa</h3>${licenseTable(ls,false)}</div>`;
 };
 
 // ---------- Licenças ----------
 function viewLicenses(){
-  $("view").innerHTML=`<div class="card"><div class="row">
-    <div><label>Buscar</label><input id="lq" placeholder="Empresa, tipo, número…" oninput="filterLicenses()"></div>
-    <div><label>Situação</label><select id="lstatus" onchange="filterLicenses()"><option value="">Todas</option>${STATUSES.map(s=>`<option>${s}</option>`).join("")}<option value="__vencidas">Vencidas</option></select></div>
+  $("view").innerHTML=pageHead("Controle","Licenças e alvarás","Busque por empresa, tipo ou número e filtre pela situação.")+`<div class="card"><div class="toolbar">
+    <div class="grow"><label for="lq">Buscar</label><input id="lq" placeholder="Empresa, tipo, número…" oninput="filterLicenses()"></div>
+    <div class="side"><label for="lstatus">Situação</label><select id="lstatus" onchange="filterLicenses()"><option value="">Todas</option>${STATUSES.map(s=>`<option>${s}</option>`).join("")}<option value="__vencidas">Vencidas</option></select></div>
     <button onclick="editLicense()">+ Nova licença</button></div><div id="licenseList"></div></div>`;
   filterLicenses();
 }
 window.filterLicenses=()=>{
   const q=($("lq")?.value||"").toLowerCase(), st=$("lstatus")?.value||"";
   const list=licenses.filter(l=>(!st||(st==="__vencidas"?isExpired(l):l.status===st))&&[companyName(l.company_id),l.type,l.number,l.agency].join(" ").toLowerCase().includes(q));
-  $("licenseList").innerHTML=`<p class="muted">${list.length} licença(s)</p>`+licenseTable(list);
+  $("licenseList").innerHTML=`<p class="count-line">${list.length} licença(s) encontrada(s)</p>`+licenseTable(list);
 };
 
 // ---------- Formulários ----------
@@ -272,12 +497,12 @@ const val=id=>$("f_"+id).value.trim();
 
 window.editCompany=id=>{
   const c=companies.find(x=>x.id===id)||{};
-  openModal(`<h3>${id?"Editar":"Nova"} empresa</h3><div class="formgrid">
+  openModal(`<div class="modal-head"><div class="kicker">Cadastro de empresa</div><h3>${id?"Editar":"Nova"} empresa</h3></div><div class="modal-body"><div class="formgrid">
    ${field("Razão social *","name",c.name)}${field("Nome fantasia","trade",c.trade)}${field("CNPJ","cnpj",c.cnpj)}${field("Responsável","owner",c.owner)}
    ${field("Telefone","phone",c.phone)}${field("UF","state",c.state)}${field("Endereço","address",c.address)}${field("NIRE","nire",c.nire)}
    ${field("Inscrição estadual","ie",c.ie)}${field("Inscrição municipal","im",c.im)}${field("Estabelecimento","establishment",c.establishment)}
    </div><label>Observações</label><textarea id="f_notes" rows="3">${esc(c.notes||"")}</textarea>
-   <div class="row"><button onclick="saveCompany('${id||""}')">Salvar</button><button class="sec" onclick="closeModal()">Cancelar</button></div>`);
+   <div class="form-actions"><button onclick="saveCompany('${id||""}')">Salvar empresa</button><button class="sec" onclick="closeModal()">Cancelar</button></div></div>`);
 };
 window.saveCompany=async id=>{
   if(!val("name"))return alert("Informe a razão social.");
@@ -293,13 +518,13 @@ window.deleteCompany=async id=>{
 };
 window.editLicense=(id,companyId)=>{
   const l=licenses.find(x=>x.id===id)||{company_id:companyId||(companies[0]||{}).id,status:"Pendente"};
-  openModal(`<h3>${id?"Editar":"Nova"} licença</h3>
+  openModal(`<div class="modal-head"><div class="kicker">Cadastro de licença</div><h3>${id?"Editar":"Nova"} licença</h3></div><div class="modal-body">
    <label>Empresa</label><select id="f_company_id">${companies.map(c=>`<option value="${c.id}" ${c.id===l.company_id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
    <div class="formgrid">${field("Tipo *","type",l.type)}${field("Órgão","agency",l.agency)}${field("Número","number",l.number)}
    <div><label>Situação</label><select id="f_status">${STATUSES.map(s=>`<option ${s===l.status?"selected":""}>${s}</option>`).join("")}</select></div>
    ${field("Etapa","stage",l.stage)}${field("Emissão","issue",l.issue,"date")}${field("Vencimento","expiry",l.expiry,"date")}${field("Link do PDF","pdf_url",l.pdf_url)}
    </div><label>Observações</label><textarea id="f_notes" rows="3">${esc(l.notes||"")}</textarea>
-   <div class="row"><button onclick="saveLicense('${id||""}')">Salvar</button><button class="sec" onclick="closeModal()">Cancelar</button></div>`);
+   <div class="form-actions"><button onclick="saveLicense('${id||""}')">Salvar licença</button><button class="sec" onclick="closeModal()">Cancelar</button></div></div>`);
 };
 window.saveLicense=async id=>{
   if(!val("type"))return alert("Informe o tipo da licença.");
@@ -317,13 +542,13 @@ window.deleteLicense=async id=>{
 function reportHTML(){
   const expired=licenses.filter(isExpired).sort((a,b)=>a.expiry.localeCompare(b.expiry));
   const upcoming=licenses.filter(l=>l.expiry&&daysTo(l.expiry)>=0&&daysTo(l.expiry)<=90&&l.status!=="Dispensado").sort((a,b)=>a.expiry.localeCompare(b.expiry));
-  const rows=list=>list.length?`<table><tr><th>Empresa</th><th>Licença</th><th>Situação</th><th>Vencimento</th></tr>`+list.map(l=>`<tr><td>${esc(companyName(l.company_id))}</td><td>${esc(l.type)}</td><td>${esc(isExpired(l)?"Vencido":l.status)}</td><td>${fmtDate(l.expiry)}</td></tr>`).join("")+"</table>":"<p>Nenhuma.</p>";
-  return `<h2>Alvará Fácil — Relatório geral</h2><p>Gerado em ${fmtDate(today())} · ${companies.length} empresas · ${licenses.length} licenças</p>
-   <h3>Totais por situação</h3><table><tr><th>Situação</th><th>Total</th></tr>${STATUSES.map(s=>`<tr><td>${s}</td><td>${licenses.filter(l=>l.status===s).length}</td></tr>`).join("")}<tr><td>Vencidas (pela data)</td><td>${expired.length}</td></tr><tr><td>Sem data de vencimento</td><td>${licenses.filter(l=>!l.expiry).length}</td></tr></table>
+  const rows=list=>list.length?`<div class="table-wrap"><table class="report-table"><tr><th>Empresa</th><th>Licença</th><th>Situação</th><th>Vencimento</th></tr>`+list.map(l=>`<tr><td>${esc(companyName(l.company_id))}</td><td>${esc(l.type)}</td><td>${esc(isExpired(l)?"Vencido":l.status)}</td><td>${fmtDate(l.expiry)}</td></tr>`).join("")+"</table></div>":"<p class='muted'>Nenhuma.</p>";
+  return `<h2>Alvará Fácil — Relatório geral</h2><p class="report-meta">Gerado em ${fmtDate(today())} · ${companies.length} empresas · ${licenses.length} licenças</p>
+   <h3>Totais por situação</h3><div class="table-wrap"><table class="report-table"><tr><th>Situação</th><th>Total</th></tr>${STATUSES.map(s=>`<tr><td>${s}</td><td>${licenses.filter(l=>l.status===s).length}</td></tr>`).join("")}<tr><td>Vencidas (pela data)</td><td>${expired.length}</td></tr><tr><td>Sem data de vencimento</td><td>${licenses.filter(l=>!l.expiry).length}</td></tr></table></div>
    <h3>Licenças vencidas</h3>${rows(expired)}<h3>Próximos vencimentos (90 dias)</h3>${rows(upcoming)}`;
 }
 function viewReport(){
-  $("view").innerHTML=`<div class="card"><div class="row"><h3 style="flex:1">Relatório geral</h3><button onclick="printReport()">Imprimir / salvar PDF</button></div>${reportHTML()}</div>`;
+  $("view").innerHTML=pageHead("Documento","Relatório geral","Totais por situação, licenças vencidas e próximos vencimentos.")+`<div class="card"><div class="toolbar"><div class="grow"></div><button onclick="printReport()">Imprimir / salvar PDF</button></div>${reportHTML()}</div>`;
 }
 window.printReport=()=>{$("printArea").innerHTML=reportHTML();window.print()};
 </script>
