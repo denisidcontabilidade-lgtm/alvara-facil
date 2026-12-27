@@ -144,7 +144,7 @@ function licenseTable(list,showCompany=true){
 function viewDashboard(){
   const expired=licenses.filter(isExpired).sort((a,b)=>a.expiry.localeCompare(b.expiry));
   const upcoming=licenses.filter(l=>l.expiry&&daysTo(l.expiry)>=0&&daysTo(l.expiry)<=90&&l.status!=="Dispensado").sort((a,b)=>a.expiry.localeCompare(b.expiry));
-  const counts=["Pendente","Dispensado","Não informado","Baixada"].map(s=>[s,licenses.filter(l=>l.status===s).length]);
+  const counts=["Pendente","Dispensado","Não informado"].map(s=>[s,licenses.filter(l=>l.status===s).length]);
   $("view").innerHTML=`
    <div class="grid">
      <div class="stat"><b>${companies.length}</b><span>Empresas</span></div>
