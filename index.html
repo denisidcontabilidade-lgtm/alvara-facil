@@ -11,7 +11,7 @@
    Verde profundo + dourado, papel claro, serifada nos títulos
    ============================================================ */
 :root{
-  --verde-950:#052e1b; --verde-900:#2e1065; --verde-800:#4c1d95; --verde-700:#6d28d9; --verde-600:#12855a;
+  --verde-950:#052e1b; --verde-900:#241259; --verde-800:#301b80; --verde-700:#6d28d9; --verde-600:#12855a;
   --verde-100:#e3efe6; --verde-50:#f2f7f3;
   --dourado:#c4b5fd; --dourado-claro:#e6c65c; --dourado-fundo:#faf3dd;
   --papel:#f4f1e8; --superficie:#ffffff; --linha:#dde3da; --linha-forte:#c8d2c6;
@@ -284,8 +284,12 @@ td.actions button{padding:7px 12px;font-size:13px}
   .report-table{font-size:13px}
   .report-table th,.report-table td{padding:9px 10px}
 }
+
+/* Marca d'água ID */
+body::before{content:"";position:fixed;inset:0;background:url("logo-id.png") center 55%/min(420px,80vw) no-repeat;opacity:.06;pointer-events:none;z-index:0}
+header,main,#login{position:relative;z-index:1}
 </style>
-<meta name="theme-color" content="#5b21b6">
+<meta name="theme-color" content="#3d249e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -303,7 +307,7 @@ td.actions button{padding:7px 12px;font-size:13px}
   <div class="header-in">
     <div class="brand-row">
       <div class="brand">
-        <div class="crest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 7.9-7 9.7-4-1.8-7-5.1-7-9.7V5.6L12 3z"/><path d="M9 11.6l2.1 2.1L15.4 9.4"/></svg></div>
+        <img src="logo-id.png" alt="ID Negócios Empresariais" style="width:150px;display:block;margin:0 auto 10px;border-radius:12px">
         <div class="brand-text">
           <h1>Alvará <span class="gold">Fácil</span></h1>
           <div class="brand-sub">Gestão de licenças e alvarás</div>
