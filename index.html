@@ -334,7 +334,7 @@ td.actions button{padding:7px 12px;font-size:13px}
       <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com">
       <label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
       <button id="authBtn">Entrar</button>
-      <p class="login-switch"><a id="toggleAuth">Criar conta</a></p>
+      <p class="login-switch"><a id="toggleAuth">Criar conta</a> · <a id="forgotAuth">Recuperar senha</a></p>
     </div>
   </section>
 
@@ -389,6 +389,23 @@ $("authBtn").onclick = async () => {
   if(error) return msg("loginMsg",error.message);
   if(signupMode) msg("loginMsg","Conta criada. Se pedir confirmação, verifique seu e-mail e depois entre.",true);
 };
+$("forgotAuth").onclick = async () => {
+  const email=$("authEmail").value.trim();
+  if(!email) return msg("loginMsg","Informe seu e-mail acima e toque em Recuperar senha.");
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error) return msg("loginMsg",error.message);
+  msg("loginMsg","Enviamos um link de recuperação para "+email+". Abra o e-mail, toque no link e crie a nova senha.",true);
+};
+// Volta do link de recuperação: pede a nova senha
+sb.auth.onAuthStateChange(async (event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    const nova=prompt("Digite a nova senha (mínimo 6 caracteres):");
+    if(nova&&nova.length>=6){
+      const {error}=await sb.auth.updateUser({password:nova});
+      alert(error?("Erro: "+error.message):"Senha alterada. Você já está dentro do app.");
+    } else if(nova!==null){ alert("Senha muito curta. Peça a recuperação de novo."); }
+  }
+});
 $("logoutBtn").onclick = async () => { await sb.auth.signOut(); };
 sb.auth.onAuthStateChange(async (_e,session)=>{ if(session){ $("userEmail").textContent=session.user.email; $("login").classList.add("hidden"); $("topbar").classList.remove("hidden"); $("app").classList.remove("hidden"); await loadData(); } else { $("login").classList.remove("hidden"); $("topbar").classList.add("hidden"); $("app").classList.add("hidden"); } });
 
